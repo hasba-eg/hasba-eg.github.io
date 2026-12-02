@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حاسبة صافي المرتب في مصر 2026: التأمينات وضريبة الدخل</title><meta name="description" content="احسب صافي مرتبك الشهري في مصر بعد التأمينات الاجتماعية وضريبة كسب العمل حسب شرائح 2026."><link rel="stylesheet" href="style.css"></head><body>
+<header class="site" id="nav"></header>
+<main>
+<h1>صافي المرتب بعد التأمينات والضريبة</h1>
+<p class="lead">للموظف في القطاع الخاص أو العام. اكتب إجمالي المرتب الشهري.</p>
+<div class="card form"><div class="grid">
+<div><label>إجمالي المرتب الشهري (جنيه)</label><input id="g" type="number" inputmode="decimal" value="15000"></div>
+<div><label>أجر الاشتراك التأميني (اختياري)</label><input id="iw" type="number" inputmode="decimal" placeholder="لو فاضي = الإجمالي"></div>
+<div><label>خصومات أخرى معفاة سنوياً (جنيه)</label><input id="ex" type="number" inputmode="decimal" value="0"></div>
+</div><div style="margin-top:14px"><button id="go" type="button">احسب</button></div>
+<div class="res" id="out"></div></div>
+<div class="note">الحساب مبسّط: بيطبق الإعفاء الشخصي والتأمينات والشرائح فقط. ما بيحسبش ضريبة الدمغة أو أي استقطاعات خاصة بجهة عملك أو مرتبات متغيرة. الأرقام تقديرية، ومفردات المرتب عندك هي المرجع.</div>
+<h2>القواعد المستخدمة (آخر مراجعة: 2 ديسمبر 2026)</h2>
+<ul class="src">
+<li>حصة الموظف في التأمينات 11% من أجر الاشتراك، وحدّه الأدنى 2,700 جنيه والأقصى 16,700 جنيه شهرياً من 1 يناير 2026: <a href="https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx">الهيئة القومية للتأمين الاجتماعي</a>. النسبة: قانون 148 لسنة 2019.</li>
+<li>إعفاء شخصي 20,000 جنيه سنوياً، وشرائح الضريبة من 0% إلى 27.5% (قانون 7 لسنة 2024): <a href="https://portal.eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf">نص القانون على موقع مصلحة الضرائب</a>. شرح الشرائح: <a href="https://npiegypt.com/articles/tax-alerts/personal-income-tax-brackets-egypt">NPI Egypt</a>.</li>
+<li>الشرائح السنوية للدخل الصافي حتى 600 ألف: صفر حتى 40 ألف، 10% حتى 55 ألف، 15% حتى 70 ألف، 20% حتى 200 ألف، 22.5% حتى 400 ألف، 25% بعدها. فوق 600 ألف بتسقط الشرائح الأدنى على كل الدخل (المحسوب هنا).</li>
+</ul>
+</main><footer>الحدود التأمينية بتتغير كل يناير، وهنراجعها كل سنة.</footer>
+<script src="common.js"></script><script src="tax.js"></script><script>
+nav('salary.html');
+$('go').onclick=()=>{
+ const g=num('g'),iwIn=num('iw'),ex=num('ex');
+ const iw=Math.min(Math.max(iwIn>0?iwIn:g,TAX.insMin),TAX.insMax);
+ const ins=iw*TAX.insEmp, annual=Math.max(0,g*12-ins*12-TAX.personal-ex);
+ const tax=incomeTax(annual), mt=tax/12, net=g-ins-mt;
+ $('out').innerHTML=`<div class="row"><span>أجر الاشتراك المحسوب</span><b>${AR(iw)}</b></div><div class="row"><span>تأمينات الموظف (11%) شهرياً</span><b>${AR(ins)}</b></div><div class="row"><span>الدخل الخاضع للضريبة سنوياً</span><b>${AR(Math.floor(annual/10)*10)}</b></div><div class="row"><span>ضريبة الدخل شهرياً</span><b>${AR(mt)}</b></div><div class="row big"><span>الصافي الشهري</span><span>${AR(net)} جنيه</span></div><div class="row"><span>إجمالي الاستقطاع</span><b>${AR((ins+mt)/g*100)}%</b></div>`};
+</script></body></html>

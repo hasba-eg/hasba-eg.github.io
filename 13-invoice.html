@@ -1,0 +1,42 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مولّد فواتير وعروض أسعار بالعربي (PDF)</title><meta name="description" content="اعمل فاتورة أو عرض سعر بالعربي واحفظها PDF من المتصفح. مجاناً وبدون تسجيل."><link rel="stylesheet" href="style.css"></head><body>
+<header class="site" id="nav"></header>
+<main>
+<h1>مولّد فواتير وعروض أسعار</h1>
+<p class="lead noprint">املا البيانات، وبعدين اضغط "حفظ PDF" واختار Save as PDF من نافذة الطباعة.</p>
+<div class="card form"><div class="grid">
+<div><label>نوع المستند</label><select id="kind"><option>فاتورة</option><option>عرض سعر</option></select></div>
+<div><label>رقم المستند</label><input id="no" value="001"></div>
+<div><label>التاريخ</label><input id="dt" type="date"></div>
+<div><label>العملة</label><select id="cur"><option>جنيه</option><option>دولار</option></select></div>
+<div><label>اسمك أو اسم نشاطك</label><input id="me"></div>
+<div><label>تليفونك / إيميلك</label><input id="mc"></div>
+<div><label>اسم العميل</label><input id="cl"></div>
+<div><label>خصم (%)</label><input id="disc" type="number" value="0"></div>
+<div><label>ضريبة (%)</label><input id="vat" type="number" value="0"></div>
+<div style="grid-column:1/-1"><label>طريقة الدفع (مثال: فودافون كاش 01xxxxxxxxx أو إنستاباي user@instapay)</label><input id="pay"></div>
+<div style="grid-column:1/-1"><label>ملاحظات</label><input id="nt"></div>
+</div>
+<h2>البنود</h2>
+<table class="items" id="items"><thead><tr><th>الوصف</th><th style="width:80px">الكمية</th><th style="width:110px">السعر</th><th style="width:40px"></th></tr></thead><tbody></tbody></table>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" id="add" type="button">إضافة بند</button><button id="pdf" type="button">حفظ PDF</button></div>
+</div>
+<div class="inv" id="prev"></div>
+<div class="note noprint">بياناتك بتفضل في متصفحك فقط. هذا المولّد لا يحل محل الفاتورة الضريبية الإلكترونية لو نشاطك مسجل ضريبياً.</div>
+</main><footer>مجاني، بدون تسجيل.</footer>
+<script src="common.js"></script><script>
+nav('invoice.html');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ids=['kind','no','dt','cur','me','mc','cl','disc','vat','pay','nt'];
+function row(d,q,p){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="d" value="${esc(d)}"></td><td><input class="q" type="number" value="${q}"></td><td><input class="p" type="number" value="${p}"></td><td><button class="sec" type="button" style="padding:4px 9px">×</button></td>`;tr.querySelector('button').onclick=()=>{tr.remove();render()};tr.oninput=render;document.querySelector('#items tbody').appendChild(tr)}
+function items(){return [...document.querySelectorAll('#items tbody tr')].map(r=>({d:r.querySelector('.d').value,q:+r.querySelector('.q').value||0,p:+r.querySelector('.p').value||0})).filter(x=>x.d||x.p)}
+function render(){
+ const it=items(),sub=it.reduce((a,x)=>a+x.q*x.p,0),dd=sub*num('disc')/100,tx=(sub-dd)*num('vat')/100,tot=sub-dd+tx,c=$('cur').value;
+ $('prev').innerHTML=`<div class="two"><div><h3>${esc($('kind').value)} رقم ${esc($('no').value)}</h3><div>التاريخ: ${esc($('dt').value)}</div></div><div style="text-align:end"><b>${esc($('me').value)}</b><br>${esc($('mc').value)}</div></div><p>العميل: <b>${esc($('cl').value)}</b></p><table><thead><tr><th>الوصف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${it.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.q}</td><td>${AR(x.p)}</td><td>${AR(x.q*x.p)}</td></tr>`).join('')}</tbody></table><div>المجموع: ${AR(sub)} ${c}</div>${dd?`<div>الخصم: ${AR(dd)} ${c}</div>`:''}${tx?`<div>الضريبة: ${AR(tx)} ${c}</div>`:''}<h3>الإجمالي: ${AR(tot)} ${c}</h3>${$('pay').value?`<p>طريقة الدفع: ${esc($('pay').value)}</p>`:''}${$('nt').value?`<p>${esc($('nt').value)}</p>`:''}`;
+ try{localStorage.setItem('inv',JSON.stringify({f:Object.fromEntries(['me','mc','pay'].map(k=>[k,$(k).value]))}))}catch(e){}
+}
+$('dt').value=new Date().toISOString().slice(0,10);
+try{const s=JSON.parse(localStorage.getItem('inv')||'{}').f||{};for(const k in s)$(k).value=s[k]}catch(e){}
+row('خدمة تصميم',1,500);
+ids.forEach(i=>$(i).oninput=render);$('kind').onchange=$('cur').onchange=render;
+$('add').onclick=()=>{row('',1,0);render()};$('pdf').onclick=()=>window.print();render();
+</script></body></html>
