@@ -1,0 +1,30 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حاسبة تكلفة القرض والقسط الشهري بالجنيه المصري</title><meta name="description" content="احسب القسط الشهري وإجمالي الفوائد والتكلفة الفعلية للقرض بعد المصاريف، بفائدة متناقصة أو ثابتة."><link rel="stylesheet" href="style.css"></head><body>
+<header class="site" id="nav"></header>
+<main>
+<h1>تكلفة القرض الحقيقية</h1>
+<p class="lead">اكتب بيانات العرض اللي معاك وشوف القسط وإجمالي اللي هتدفعه.</p>
+<div class="card form"><div class="grid">
+<div><label>مبلغ القرض (جنيه)</label><input id="p" type="number" inputmode="decimal" value="100000"></div>
+<div><label>سعر الفائدة السنوي (%)</label><input id="r" type="number" inputmode="decimal" value="20"></div>
+<div><label>المدة (شهور)</label><input id="n" type="number" inputmode="numeric" value="36"></div>
+<div><label>نوع الفائدة</label><select id="t"><option value="red">متناقصة (على الرصيد)</option><option value="flat">ثابتة (على أصل المبلغ)</option></select></div>
+<div><label>مصاريف إدارية مقدّمة (% من القرض)</label><input id="f" type="number" inputmode="decimal" value="0"></div>
+</div><div style="margin-top:14px"><button id="go" type="button">احسب</button></div>
+<div class="res" id="out"></div></div>
+<div class="note">اسأل البنك عن نوع الفائدة بوضوح: الفائدة الثابتة على أصل المبلغ أغلى بكتير من المتناقصة بنفس الرقم. التكلفة الفعلية السنوية بتشمل المصاريف المقدّمة. الأرقام تقديرية، والعقد هو المرجع (تأمين على الحياة أو رسوم تانية ممكن تتضاف).</div>
+<h2>طريقة الحساب (آخر مراجعة: 2 ديسمبر 2026)</h2>
+<p class="src">قانون القسط المتساوي القياسي: القسط = المبلغ × ر ÷ (1 − (1+ر)^−ن) حيث ر الفائدة الشهرية. في الفائدة الثابتة: الفوائد = المبلغ × النسبة السنوية × السنوات. التكلفة الفعلية: المعدل اللي بيساوي المبلغ الصافي المستلم بعد المصاريف بالأقساط (حل عددي). مفيش قواعد حكومية هنا، فالأرقام الوحيدة هي اللي بتكتبها.</p>
+</main><footer>تقديرات للمقارنة فقط.</footer>
+<script src="common.js"></script><script>
+nav('loan.html');
+$('go').onclick=()=>{
+ const P=num('p'),R=num('r')/100,n=Math.round(num('n')),F=num('f')/100*P;
+ if(P<=0||n<=0){$('out').innerHTML='<p>اكتب مبلغ ومدة صحيحين.</p>';return}
+ let pmt;
+ if($('t').value=='flat')pmt=(P+P*R*n/12)/n;
+ else{const i=R/12;pmt=i==0?P/n:P*i/(1-Math.pow(1+i,-n))}
+ const total=pmt*n, interest=total-P, received=P-F;
+ let lo=0,hi=1;for(let k=0;k<200;k++){const m=(lo+hi)/2;const pv=(1-Math.pow(1+m,-n))/m*pmt;if(pv>received)lo=m;else hi=m}
+ const eff=(Math.pow(1+lo,12)-1)*100, nominal=lo*12*100;
+ $('out').innerHTML=`<div class="row big"><span>القسط الشهري</span><span>${AR(pmt)} جنيه</span></div><div class="row"><span>إجمالي ما هتدفعه</span><b>${AR(total+F)}</b></div><div class="row"><span>إجمالي الفوائد</span><b>${AR(interest)}</b></div><div class="row"><span>المصاريف المقدّمة</span><b>${AR(F)}</b></div><div class="row"><span>المبلغ اللي هيوصلك فعلاً</span><b>${AR(received)}</b></div><div class="row"><span>التكلفة الفعلية السنوية (مركّبة)</span><b>${AR(eff)}%</b></div>`};
+</script></body></html>
