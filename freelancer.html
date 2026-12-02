@@ -1,0 +1,34 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>هيوصلني كام من فايفر أو خمسات؟ حاسبة صافي الأرباح</title><meta name="description" content="احسب صافي ما يصلك بالجنيه المصري بعد عمولة فايفر أو خمسات ورسوم السحب وفرق سعر الدولار."><link rel="stylesheet" href="style.css"></head><body>
+<header class="site" id="nav"></header>
+<main>
+<h1>هيوصلني كام بالجنيه؟</h1>
+<p class="lead">اكتب سعر الطلب بالدولار واختار المنصة، وهنحسب الصافي بعد العمولة ورسوم السحب وفرق السعر.</p>
+<div class="card form"><div class="grid">
+<div><label>سعر الطلب ($)</label><input id="amt" type="number" inputmode="decimal" value="50"></div>
+<div><label>المنصة</label><select id="plat"><option value="20">فايفر (عمولة 20%)</option><option value="20">خمسات (عمولة 20%)</option><option value="custom">أخرى</option></select></div>
+<div><label>نسبة عمولة المنصة (%)</label><input id="fee" type="number" inputmode="decimal" value="20"></div>
+<div><label>رسوم السحب (% من المبلغ)</label><input id="wp" type="number" inputmode="decimal" value="0"></div>
+<div><label>رسوم السحب الثابتة ($)</label><input id="wf" type="number" inputmode="decimal" value="0"></div>
+<div><label>سعر الدولار في السوق (جنيه)</label><input id="mkt" type="number" inputmode="decimal" placeholder="اكتب سعر النهارده"></div>
+<div><label>الفرق اللي بيخصمه البنك أو الوسيط (%)</label><input id="spr" type="number" inputmode="decimal" value="0"></div>
+</div><div style="margin-top:14px"><button id="go" type="button">احسب</button></div>
+<div class="res" id="out"></div></div>
+<div class="note">رسوم السحب وفرق السعر بيختلفوا حسب بلدك والوسيط (بايبال، بايونير، فودافون كاش...) ولازم تكتب الأرقام الحقيقية من حسابك. سعر الدولار بتكتبه أنت لأنه بيتغير كل يوم.</div>
+<h2>مصادر القواعد (آخر مراجعة: 2 ديسمبر 2026)</h2>
+<ul class="src">
+<li>فايفر: البائع بياخد 80% من المبلغ المدفوع بعد انتهاء الطلب، والـ 20% عمولة فايفر. <a href="https://help.fiverr.com/hc/en-us/articles/34069565843985-How-Fiverr-works-for-freelancers">مركز مساعدة فايفر</a>. السحب المبكر (Early Payout) برسم 1%: <a href="https://help.fiverr.com/hc/en-us/articles/9234443621137-Your-earnings-page">صفحة الأرباح</a>.</li>
+<li>خمسات: عمولة 20% من أرباح البائع (يعني 1$ لكل 5$). <a href="https://support.khamsat.com/category/sellers">دعم خمسات</a>.</li>
+<li>بايونير: رسوم السحب بتختلف حسب الدولة والعملة، راجع <a href="https://www.payoneer.com/pricing/">صفحة الأسعار الرسمية</a>.</li>
+</ul>
+</main><footer>الأرقام تقديرية. تأكد من الصفحات الرسمية قبل ما تسعّر شغلك.</footer>
+<script src="common.js"></script><script>
+nav('freelancer.html');
+$('plat').onchange=()=>{const v=$('plat').value;if(v!='custom')$('fee').value=v};
+$('go').onclick=()=>{
+ const a=num('amt'),f=num('fee')/100,wp=num('wp')/100,wf=num('wf'),m=num('mkt'),s=num('spr')/100;
+ const afterPlat=a*(1-f), afterW=Math.max(0,afterPlat*(1-wp)-wf), rate=m*(1-s);
+ let h=`<div class="row"><span>عمولة المنصة</span><b>${AR(a*f)} $</b></div><div class="row"><span>بعد العمولة</span><b>${AR(afterPlat)} $</b></div><div class="row"><span>بعد رسوم السحب</span><b>${AR(afterW)} $</b></div>`;
+ if(m>0)h+=`<div class="row"><span>سعر التحويل الفعلي</span><b>${AR(rate)} جنيه</b></div><div class="row big"><span>الصافي بالجنيه</span><span>${AR(afterW*rate)} جنيه</span></div><div class="row"><span>نسبة اللي وصلك من السعر</span><b>${AR(afterW/a*(1-s)*100)}%</b></div>`;
+ else h+=`<div class="row big"><span>الصافي بالدولار</span><span>${AR(afterW)} $</span></div><p class="src">اكتب سعر الدولار لو عايز النتيجة بالجنيه.</p>`;
+ $('out').innerHTML=h};
+</script></body></html>
